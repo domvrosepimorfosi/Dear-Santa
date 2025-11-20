@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Christmas Mad Libs (A2)</title>
+    <style>
+        /* CSS STYLES */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #b3000c; /* Christmas Red */
+            background-image: linear-gradient(to bottom right, #b3000c, #8a0009);
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            max-width: 500px;
+            width: 100%;
+            border: 5px solid #228B22; /* Forest Green */
+            position: relative; /* Needed for absolute positioning of footer if desired later */
+        }
+
+        /* Logo Styling */
+        .logo {
+            display: block;
+            margin: 0 auto 10px auto;
+            max-width: 127.5px; /* 150px * 0.85 = 127.5px (15% smaller) */
+            height: auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #b3000c;
+            margin-top: 0;
+        }
+
+        p.instruction {
+            text-align: center;
+            font-style: italic;
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #228B22;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ccc;
+            border-radius: 5px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+
+        input:focus {
+            border-color: #b3000c;
+            outline: none;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background-color: #b3000c;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background-color: #d60015;
+        }
+
+        /* The Letter Styling */
+        #story-result {
+            display: none;
+            background-color: #fdfbf7;
+            padding: 20px;
+            border: 2px dashed #b3000c;
+            border-radius: 10px;
+            font-family: 'Courier New', Courier, monospace;
+            line-height: 1.6;
+            font-size: 18px;
+        }
+
+        .filled-word {
+            color: #b3000c;
+            font-weight: bold;
+            text-decoration: underline;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* Footer Styling */
+        .footer {
+            margin-top: 20px; /* Reduced margin to bring it closer */
+            padding-top: 15px;
+            text-align: center;
+            font-size: 11px; /* Slightly smaller font to help fit */
+            color: #777;
+            font-weight: 600;
+            white-space: nowrap; /* Tries to keep content on one line */
+            overflow: hidden; /* Hides anything that overflows if it still can't fit */
+            text-overflow: ellipsis; /* Adds "..." if content overflows */
+        }
+
+        /* Ensure container is wide enough for the footer to fit naturally */
+        @media (min-width: 480px) { /* Adjust breakpoint as needed */
+            .container {
+                max-width: 550px; /* Increased max-width of container */
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <img src="pdhub-logo.png" alt="PDHub Logo" class="logo">
+
+        <h1>🎅 Dear Santa...</h1>
+        
+        <div id="game-inputs">
+            <p class="instruction">Fill in the blanks to create your letter!</p>
+            
+            <div class="input-group">
+                <label>1. Your Name:</label>
+                <input type="text" id="inp-name" placeholder="e.g., Maria">
+            </div>
+
+            <div class="input-group">
+                <label>2. Adjective (Description):</label>
+                <input type="text" id="inp-adj" placeholder="e.g., naughty, happy, crazy">
+            </div>
+
+            <div class="input-group">
+                <label>3. Animal (Plural):</label>
+                <input type="text" id="inp-animal" placeholder="e.g., tigers, penguins">
+            </div>
+
+            <div class="input-group">
+                <label>4. A Strange Object:</label>
+                <input type="text" id="inp-object" placeholder="e.g., banana, shoe, old computer">
+            </div>
+
+            <div class="input-group">
+                <label>5. A Food:</label>
+                <input type="text" id="inp-food" placeholder="e.g., pizza, broccoli">
+            </div>
+
+            <div class="input-group">
+                <label>6. Verb (Action):</label>
+                <input type="text" id="inp-verb" placeholder="e.g., dance, sleep, eat">
+            </div>
+
+            <button onclick="generateStory()">Write Letter!</button>
+        </div>
+
+        <div id="story-result">
+            <p id="story-text"></p>
+            <button onclick="resetGame()" style="background-color: #228B22;">Play Again</button>
+        </div>
+
+        <div class="footer">
+            🎄🎅 Created by Panagiotis Domvros, English and Drama Teacher, All Rights Reserved 🎅🎄
+        </div>
+    </div>
+
+    <script>
+        // JAVASCRIPT LOGIC
+        function generateStory() {
+            const name = document.getElementById('inp-name').value;
+            const adj = document.getElementById('inp-adj').value;
+            const animal = document.getElementById('inp-animal').value;
+            const object = document.getElementById('inp-object').value;
+            const food = document.getElementById('inp-food').value;
+            const verb = document.getElementById('inp-verb').value;
+
+            if(!name || !adj || !animal || !object || !food || !verb) {
+                alert("Please fill in all the boxes first!");
+                return;
+            }
+
+            const story = `
+                Dear Santa,<br><br>
+                My name is <span class="filled-word">${name}</span>.
+                This year, I have been very <span class="filled-word">${adj}</span>.<br><br>
+                I helped my parents take care of the <span class="filled-word">${animal}</span>
+                and I ate all my <span class="filled-word">${food}</span> for dinner.<br><br>
+                For Christmas, I would really like a <span class="filled-word">${object}</span>.
+                I promise to <span class="filled-word">${verb}</span> with it every day!<br><br>
+                Merry Christmas!
+            `;
+
+            document.getElementById('story-text').innerHTML = story;
+            document.getElementById('game-inputs').classList.add('hidden');
+            document.getElementById('story-result').style.display = 'block';
+        }
+
+        function resetGame() {
+            const inputs = document.querySelectorAll('input');
+            inputs.forEach(input => input.value = '');
+            document.getElementById('story-result').style.display = 'none';
+            document.getElementById('game-inputs').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
